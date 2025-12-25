@@ -3,356 +3,276 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>VIP Casino Profile</title>
+    <title>Профиль игрока</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <style>
-        /* CSS Variables for Premium Theme */
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
         :root {
-            --bg-dark: #0A0A0A;
-            --card-dark: #1C1C1C;
+            --bg-primary: #0A0A0F;
+            --bg-secondary: #141420;
+            --bg-card: #1A1A2A;
+            --border-color: #2A2A3E;
             --gold-primary: #FFD700;
-            --gold-gradient: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-            --text-light: #EEEEEE;
-            --text-secondary: #AAAAAA;
-            --success-color: #4CAF50;
-            --danger-color: #F44336;
+            --gold-secondary: #FFB347;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0B0;
+            --text-tertiary: #6A6A7A;
+            --success: #00D26A;
+            --danger: #FF3B5C;
+            --accent: #4A7AFF;
         }
 
-        /* Base & Scrollbar */
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        * {
             margin: 0;
-            padding: 20px;
-            padding-bottom: 50px;
-            animation: fadeInBg 1s ease-out;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
-        @keyframes fadeInBg { from { opacity: 0; } to { opacity: 1; } }
 
-        /* Header & Profile Info */
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 16px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Profile Header */
+        .profile-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
         .profile-header {
             display: flex;
             align-items: center;
-            background: var(--card-dark);
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 25px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-            border: 1px solid #333;
-            animation: slideInFromTop 0.5s ease-out;
-        }
-        @keyframes slideInFromTop {
-            from { transform: translateY(-20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+            gap: 16px;
         }
 
-        .avatar {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            background: var(--gold-primary);
-            margin-right: 20px;
-            box-shadow: 0 0 10px var(--gold-primary);
+        /* Контейнер для настоящей аватарки */
+        .avatar-container {
+            width: 64px;
+            height: 64px;
             position: relative;
         }
-        .user-info h2 { margin: 0; font-size: 22px; color: var(--gold-primary); }
-        .user-info p { margin: 5px 0 0; font-size: 14px; color: var(--text-secondary); }
 
-        /* Balance Card */
-        .balance-card {
-            background: var(--gold-gradient);
-            padding: 15px 20px;
-            border-radius: 12px;
-            color: #000;
-            font-weight: bold;
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--gold-primary);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .avatar-placeholder {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2A2A3E 0%, #1A1A2A 100%);
+            border: 2px solid var(--gold-primary);
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-top: 15px;
-            animation: scaleIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-        }
-        .balance-card .value { font-size: 28px; }
-        .balance-card .label { font-size: 14px; }
-        @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-        /* Tabs */
-        .tabs {
-            display: flex;
-            margin-bottom: 20px;
-            background: #252525;
-            border-radius: 12px;
-            padding: 5px;
-        }
-        .tab {
-            flex: 1;
-            text-align: center;
-            padding: 12px 0;
-            cursor: pointer;
-            border-radius: 10px;
-            font-size: 15px;
-            color: var(--text-secondary);
-            transition: all 0.2s ease;
-        }
-        .tab.active {
-            background: var(--card-dark);
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
             color: var(--gold-primary);
-            font-weight: bold;
-            box-shadow: inset 0 0 8px rgba(255, 215, 0, 0.2);
         }
-        .tab:hover { background-color: #333; }
 
-        /* Content Sections */
-        .tab-content { display: none; padding-top: 5px; }
-        .tab-content.active { display: block; animation: contentFadeIn 0.4s ease; }
-        @keyframes contentFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* Stat Grid */
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
+        .user-info h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
         }
-        .stat-item {
-            background: var(--card-dark);
-            padding: 15px;
-            border-radius: 10px;
+
+        .user-info p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Balance */
+        .balance-display {
             text-align: center;
-            border: 1px solid #333;
-            transition: transform 0.2s;
+            padding: 24px 20px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.05) 0%, rgba(255, 179, 71, 0.1) 100%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
         }
-        .stat-item:hover { transform: translateY(-3px); }
-        .stat-item .value { font-size: 18px; font-weight: bold; color: var(--gold-primary); display: block; margin-bottom: 5px; }
-        .stat-item .label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; }
 
-        /* History List & Inventory */
-        .list-item {
-            background: #252525;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-left: 4px solid transparent;
-            transition: all 0.3s;
+        .balance-value {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--gold-primary);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
         }
-        .list-item:hover { background: #333; }
-        .list-item.win { border-left-color: var(--success-color); }
-        .list-item.loss { border-left-color: var(--danger-color); }
-        .item-name { font-weight: 500; font-size: 16px; }
-        .item-value { font-size: 15px; font-weight: bold; }
-        .item-time { font-size: 11px; color: var(--text-secondary); }
 
-        /* Chart */
-        .chart-container {
-            height: 250px;
-            margin-top: 10px;
-            padding: 10px;
-            background: var(--card-dark);
-            border-radius: 10px;
-        }
+        /* Остальные стили из вашего кода (Tabs, Stats, Chart и т.д.) */
+        .tabs { display: flex; background: var(--bg-secondary); border-radius: 12px; padding: 4px; margin-bottom: 24px; gap: 4px; }
+        .tab { flex: 1; text-align: center; padding: 12px; border-radius: 8px; font-size: 14px; color: var(--text-secondary); cursor: pointer; transition: 0.2s; }
+        .tab.active { background: var(--bg-card); color: var(--text-primary); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+        .stat-card { background: var(--bg-card); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .stat-value { display: block; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+        .stat-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .chart-container { background: var(--bg-card); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 24px; }
+        .chart-wrapper { height: 180px; }
+        .history-list { display: flex; flex-direction: column; gap: 8px; }
+        .history-item { background: var(--bg-card); padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .game-amount { font-weight: 700; }
+        .inventory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .inventory-item { background: var(--bg-card); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center; }
+        .item-icon { font-size: 32px; margin-bottom: 8px; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .profit-positive, .amount-positive { color: var(--success); }
+        .profit-negative, .amount-negative { color: var(--danger); }
     </style>
 </head>
 <body>
 
-    <div class="profile-header">
-        <div class="avatar" id="avatar"></div>
-        <div class="user-info">
-            <h2 id="displayName">Загрузка...</h2>
-            <p id="username"></p>
+    <div class="profile-section">
+        <div class="profile-header">
+            <div id="avatarContainer" class="avatar-container">
+                <div class="avatar-placeholder">?</div>
+            </div>
+            <div class="user-info">
+                <h2 id="userName">Загрузка...</h2>
+                <p id="userStatus">ID: --</p>
+            </div>
         </div>
     </div>
-    
-    <div class="balance-card">
-        <span class="label">💰 Текущий Баланс</span>
-        <span class="value" id="balance">0</span>
+
+    <div class="balance-display">
+        <span style="color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase;">Ваш баланс</span>
+        <div class="balance-value" id="balance">0 ₽</div>
     </div>
 
-    <div class="tabs" style="margin-top: 25px;">
-        <div class="tab active" onclick="switchTab('stats', this)">📊 Статистика</div>
-        <div class="tab" onclick="switchTab('history', this)">📜 История</div>
-        <div class="tab" onclick="switchTab('inventory', this)">📦 Инвентарь</div>
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('stats')">Статистика</div>
+        <div class="tab" onclick="switchTab('history')">История</div>
+        <div class="tab" onclick="switchTab('inventory')">Инвентарь</div>
     </div>
 
     <div id="stats" class="tab-content active">
-        
-        <h3 style="color: var(--gold-primary); font-size: 16px; margin-bottom: 15px;">Жизненная Статистика</h3>
-        <div class="stat-grid">
-            <div class="stat-item">
-                <span class="value" id="total_wagered">0</span>
-                <span class="label">Всего ставок</span>
-            </div>
-            <div class="stat-item">
-                <span class="value" id="total_profit">0</span>
-                <span class="label">Чистый профит</span>
-            </div>
-            <div class="stat-item">
-                <span class="value" id="fav_game">-</span>
-                <span class="label">Любимая игра</span>
-            </div>
-            <div class="stat-item">
-                <span class="value" id="win_rate_percent">0%</span>
-                <span class="label">Процент побед</span>
-            </div>
+        <div class="stats-grid">
+            <div class="stat-card"><span class="stat-value" id="totalProfit">0</span><span class="stat-label">Профит</span></div>
+            <div class="stat-card"><span class="stat-value" id="winRate">0%</span><span class="stat-label">Винрейт</span></div>
+            <div class="stat-card"><span class="stat-value" id="totalWagered">0</span><span class="stat-label">Оборот</span></div>
+            <div class="stat-card"><span class="stat-value" id="favGame">—</span><span class="stat-label">Топ игра</span></div>
         </div>
-        
-        <h3 style="color: var(--gold-primary); font-size: 16px; margin-bottom: 15px;">График Win Rate</h3>
         <div class="chart-container">
-            <canvas id="winRateChart"></canvas>
-        </div>
-        
-        <button class="balance-card" style="margin-top: 20px; background: #333; color: var(--gold-primary); border: none;" onclick="Telegram.WebApp.close()">
-            Закрыть Профиль
-        </button>
-
-    </div>
-
-    <div id="history" class="tab-content">
-        <div id="history-list">
-            <div style="text-align:center; color: var(--text-secondary); padding: 30px;">Нет последних игр.</div>
+            <div class="chart-wrapper"><canvas id="statsChart"></canvas></div>
         </div>
     </div>
 
-    <div id="inventory" class="tab-content">
-        <div id="inventory-list" class="stat-grid">
-            <div style="grid-column: span 2; text-align:center; color: var(--text-secondary); padding: 30px;">Инвентарь пуст.</div>
-        </div>
-    </div>
+    <div id="history" class="tab-content"><div id="historyList" class="history-list"></div></div>
+    <div id="inventory" class="tab-content"><div id="inventoryList" class="inventory-grid"></div></div>
 
 <script>
+    // 1. Инициализация Telegram WebApp
     const tg = window.Telegram.WebApp;
-    tg.expand(); 
-    tg.setHeaderColor('#1C1C1C');
+    tg.expand(); // Расширить на весь экран
+    tg.ready();
 
-    function switchTab(tabId, element) {
+    function switchTab(tabId) {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        
-        element.classList.add('active');
+        event.currentTarget.classList.add('active');
         document.getElementById(tabId).classList.add('active');
     }
 
-    // Парсинг данных из URL
-    function getData() {
-        const params = new URLSearchParams(window.location.search);
-        
-        const parseJSON = (key, fallback) => {
-            try {
-                const val = params.get(key);
-                // Декодируем, чтобы получить JSON строку, затем парсим
-                return val ? JSON.parse(decodeURIComponent(val)) : fallback;
-            } catch (e) {
-                console.error("Error parsing " + key, e);
-                return fallback;
+    function initUser() {
+        const user = tg.initDataUnsafe.user;
+        const nameEl = document.getElementById('userName');
+        const statusEl = document.getElementById('userStatus');
+        const avatarContainer = document.getElementById('avatarContainer');
+
+        if (user) {
+            // Устанавливаем имя
+            nameEl.textContent = user.first_name + (user.last_name ? ' ' + user.last_name : '');
+            statusEl.textContent = user.username ? '@' + user.username : 'ID: ' + user.id;
+
+            // Логика аватарки
+            if (user.photo_url) {
+                avatarContainer.innerHTML = `<img src="${user.photo_url}" class="avatar-img" alt="avatar">`;
+            } else {
+                const firstChar = user.first_name.charAt(0).toUpperCase();
+                avatarContainer.innerHTML = `<div class="avatar-placeholder">${firstChar}</div>`;
             }
+        }
+    }
+
+    function parseUrlData() {
+        const params = new URLSearchParams(window.location.search);
+        const decodeData = (key) => {
+            try { return JSON.parse(decodeURIComponent(params.get(key) || '[]')); } 
+            catch { return []; }
         };
 
         return {
-            balance: params.get('balance') || 0,
+            balance: parseInt(params.get('balance') || 0),
             wins: parseInt(params.get('wins') || 0),
             losses: parseInt(params.get('losses') || 0),
-            total_wagered: params.get('total_wagered') || 0,
-            total_profit: params.get('total_profit') || 0,
-            fav_game: params.get('fav_game') || 'Слоты',
-            history: parseJSON('history', []),
-            inventory: parseJSON('inventory', [])
+            totalWagered: parseInt(params.get('total_wagered') || 0),
+            totalProfit: parseInt(params.get('total_profit') || 0),
+            favGame: decodeURIComponent(params.get('fav_game') || '—'),
+            history: decodeData('history'),
+            inventory: decodeData('inventory')
         };
     }
 
-    function render() {
-        const user = tg.initDataUnsafe.user;
-        const data = getData();
-        const totalGames = data.wins + data.losses;
-        const winRate = totalGames > 0 ? ((data.wins / totalGames) * 100).toFixed(1) : 0;
+    function renderUI() {
+        const data = parseUrlData();
+        
+        document.getElementById('balance').textContent = data.balance.toLocaleString() + ' ₽';
+        document.getElementById('totalProfit').textContent = data.totalProfit.toLocaleString() + ' ₽';
+        document.getElementById('totalProfit').className = 'stat-value ' + (data.totalProfit >= 0 ? 'profit-positive' : 'profit-negative');
+        document.getElementById('totalWagered').textContent = data.totalWagered.toLocaleString();
+        document.getElementById('favGame').textContent = data.favGame;
+        
+        const total = data.wins + data.losses;
+        document.getElementById('winRate').textContent = total > 0 ? Math.round((data.wins/total)*100)+'%' : '0%';
 
-        // 1. Заполняем Шапку и Баланс
-        if (user) {
-            document.getElementById('displayName').innerText = (user.first_name + ' ' + (user.last_name || '')).trim();
-            document.getElementById('username').innerText = user.username ? '@' + user.username : 'ID: ' + user.id;
-        }
-        document.getElementById('balance').innerText = parseInt(data.balance).toLocaleString('ru-RU');
-        
-        // 2. Заполняем Статистику
-        document.getElementById('total_wagered').innerText = parseInt(data.total_wagered).toLocaleString('ru-RU') + ' 💰';
-        document.getElementById('total_profit').innerText = (parseInt(data.total_profit)).toLocaleString('ru-RU') + ' 💰';
-        document.getElementById('total_profit').style.color = parseInt(data.total_profit) >= 0 ? 'var(--success-color)' : 'var(--danger-color)';
-        
-        document.getElementById('fav_game').innerText = decodeURIComponent(data.fav_game);
-        document.getElementById('win_rate_percent').innerText = winRate + '%';
-        document.getElementById('win_rate_percent').style.color = winRate > 50 ? 'var(--success-color)' : 'var(--danger-color)';
-        
-        // 3. Рисуем график Win Rate
-        const ctx = document.getElementById('winRateChart').getContext('2d');
+        // Chart
+        const ctx = document.getElementById('statsChart').getContext('2d');
         new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: ['Победы', 'Поражения'],
+                labels: ['Победы', 'Сливы'],
                 datasets: [{
                     data: [data.wins, data.losses],
-                    backgroundColor: ['var(--success-color)', 'var(--danger-color)'],
+                    backgroundColor: ['#00D26A', '#FF3B5C'],
                     borderWidth: 0,
-                    hoverOffset: 10
+                    offset: 10
                 }]
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { 
-                    legend: { 
-                        position: 'bottom', 
-                        labels: { 
-                            color: 'var(--text-light)', 
-                            boxWidth: 15 
-                        } 
-                    } 
-                }
-            }
+            options: { cutout: '80%', plugins: { legend: { position: 'bottom', labels: { color: '#fff', padding: 20 } } } }
         });
 
-        // 4. Рендер Истории
-        const historyContainer = document.getElementById('history-list');
-        if (data.history.length > 0) {
-            historyContainer.innerHTML = '';
-            data.history.forEach(game => {
-                // game ожидает формат: {name: "Slots", amount: 100, timestamp: "2024-01-20 15:30"}
-                const isWin = game.amount >= 0;
-                const sign = isWin ? '+' : '';
-                const item = document.createElement('div');
-                item.className = `list-item ${isWin ? 'win' : 'loss'}`;
-                item.innerHTML = `
-                    <div>
-                        <div class="item-name">${game.name}</div>
-                        <div class="item-time">${game.timestamp || 'Недавно'}</div>
-                    </div>
-                    <div class="item-value" style="color: ${isWin ? 'var(--success-color)' : 'var(--danger-color)'}">
-                        ${sign}${parseInt(game.amount).toLocaleString('ru-RU')} 💰
-                    </div>
-                `;
-                historyContainer.appendChild(item);
-            });
-        }
-
-        // 5. Рендер Инвентаря
-        const invContainer = document.getElementById('inventory-list');
-        if (data.inventory.length > 0) {
-            invContainer.innerHTML = '';
-            data.inventory.forEach(item => {
-                // item ожидает формат: {name: "VIP Ticket", count: 1, type: "Rare"}
-                const div = document.createElement('div');
-                div.className = 'stat-item'; // Используем карточку для инвентаря
-                div.innerHTML = `
-                    <span class="value" style="color: var(--text-light);">${item.count} шт.</span>
-                    <span class="label" style="color: ${item.type === 'Legendary' ? 'var(--gold-primary)' : 'var(--text-secondary)'}">${item.name}</span>
-                `;
-                invContainer.appendChild(div);
-            });
-        }
+        // History & Inventory render (упрощенно)
+        const histBox = document.getElementById('historyList');
+        histBox.innerHTML = data.history.length ? data.history.map(h => `
+            <div class="history-item">
+                <div><div>${h.name}</div><small style="color:var(--text-tertiary)">${h.time || ''}</small></div>
+                <div class="${h.amount >= 0 ? 'amount-positive' : 'amount-negative'}">${h.amount >= 0 ? '+' : ''}${h.amount}</div>
+            </div>
+        `).join('') : '<div style="text-align:center; padding:20px; color:var(--text-tertiary)">История пуста</div>';
     }
 
-    render();
+    document.addEventListener('DOMContentLoaded', () => {
+        initUser();
+        renderUI();
+    });
 </script>
-
 </body>
 </html>
